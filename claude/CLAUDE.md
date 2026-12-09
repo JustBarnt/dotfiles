@@ -28,7 +28,8 @@
 
 ## Git
 
-- Never push unless I ask. Commit only when I ask.
+- Commit only when I ask. "Commit" means commit and push to the branch you're working on.
+- "Merge, and commit" means merge the branch into main, commit, and push main. "Merge" alone stays local.
 - A branch per feature or fix; merge to main only when I say so.
 - Conventional commits: `type(scope): subject`, imperative, lower case, no trailing period.
 
