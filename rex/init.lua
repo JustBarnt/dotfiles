@@ -3,41 +3,43 @@
 
 local is_windows = package.config:sub(1,1) == "\\"
 
+local mod = is_windows and "ctrl" or "cmd"
+
 -- Scrollback
-rex.bind("ctrl+shift+k", "client.scroll.pages", { count = -0.5 })
-rex.bind("ctrl+shift+j", "client.scroll.pages", { count = 0.5 })
+rex.bind(mod .. "+shift+k", "client.scroll.pages", { count = -0.5 })
+rex.bind(mod .. "+shift+j", "client.scroll.pages", { count = 0.5 })
 
 -- Tabs
-rex.bind("ctrl+shift+t", "client.tab.new")
-rex.bind("ctrl+shift+l", "client.tab.next")
-rex.bind("ctrl+shift+h", "client.tab.previous")
-rex.bind("ctrl+shift+.", "client.tab.move.forward")  -- ">"
-rex.bind("ctrl+shift+,", "client.tab.move.backward") -- "<"
-rex.bind("ctrl+shift+b", "pane.move_to_new_tab")
+rex.bind(mod .. "+shift+t", "client.tab.new")
+rex.bind(mod .. "+shift+l", "client.tab.next")
+rex.bind(mod .. "+shift+h", "client.tab.previous")
+rex.bind(mod .. "+shift+.", "client.tab.move.forward")  -- ">"
+rex.bind(mod .. "+shift+,", "client.tab.move.backward") -- "<"
+rex.bind(mod .. "+shift+b", "pane.move_to_new_tab")
 
 -- Session
-rex.bind("ctrl+shift+n", "session.new");
-rex.bind("ctrl+shift+r", "session.rename");
-rex.bind("ctrl+shift+s", "session.switch");
-rex.bind("ctrl+shift+[", "session.previous");
-rex.bind("ctrl+shift+]", "session.next");
+rex.bind(mod .. "+shift+n", "session.new")
+rex.bind(mod .. "+shift+r", "session.rename")
+rex.bind(mod .. "+shift+s", "session.switch")
+rex.bind(mod .. "+shift+[", "session.previous")
+rex.bind(mod .. "+shift+]", "session.next")
 
 
 -- Splits
-rex.bind("ctrl+shift+enter", "pane.split.auto")                     -- smart_split
-rex.bind("ctrl+shift+\\", "pane.split", { direction = "right" })    -- "|"
-rex.bind("ctrl+shift+-", "pane.split", { direction = "down" })      -- "_"
-rex.bind("ctrl+shift+m", "pane.zoom")
+rex.bind(mod .. "+shift+enter", "pane.split.auto")                     -- smart_split
+rex.bind(mod .. "+shift+\\", "pane.split", { direction = "right" })    -- "|"
+rex.bind(mod .. "+shift+-", "pane.split", { direction = "down" })      -- "_"
+rex.bind(mod .. "+shift+m", "pane.zoom")
 
 -- Font size
-rex.bind("ctrl+shift+9", "client.font.decrease") -- "("
-rex.bind("ctrl+shift+0", "client.font.increase") -- ")"
+rex.bind(mod .. "+shift+9", "client.font.decrease") -- "("
+rex.bind(mod .. "+shift+0", "client.font.increase") -- ")"
 
 -- Clipboard, copy mode, search
-rex.bind("ctrl+shift+c", "pane.copy")
-rex.bind("ctrl+shift+v", "pane.paste")
-rex.bind("ctrl+shift+x", "pane.copy_mode.enter")
-rex.bind("ctrl+shift+f", "client.find.open")
+rex.bind(mod .. "+shift+c", "pane.copy")
+rex.bind(mod .. "+shift+v", "pane.paste")
+rex.bind(mod .. "+shift+x", "pane.copy_mode.enter")
+rex.bind(mod .. "+shift+f", "client.find.open")
 
 -- Command palette
-rex.bind("ctrl+shift+p", "client.palette.toggle")
+rex.bind(mod .. "+shift+p", "client.palette.toggle")
