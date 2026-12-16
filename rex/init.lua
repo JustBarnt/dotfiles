@@ -11,6 +11,7 @@ rex.bind("ctrl+shift+l", "client.tab.next")
 rex.bind("ctrl+shift+h", "client.tab.previous")
 rex.bind("ctrl+shift+.", "client.tab.move.forward")  -- ">"
 rex.bind("ctrl+shift+,", "client.tab.move.backward") -- "<"
+rex.bind("ctrl+shift+b", "pane.move_to_new_tab")
 
 -- Session
 rex.bind("ctrl+shift+n", "session.new");
