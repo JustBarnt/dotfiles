@@ -1,6 +1,8 @@
 -- Rex config, migrated from WezTerm (~/.config/wezterm/keys.lua).
 -- WezTerm's modifier on Windows is SHIFT|CTRL; keys are written unshifted (US layout).
 
+local is_windows = package.config:sub(1,1) == "\\"
+
 -- Scrollback
 rex.bind("ctrl+shift+k", "client.scroll.pages", { count = -0.5 })
 rex.bind("ctrl+shift+j", "client.scroll.pages", { count = 0.5 })
