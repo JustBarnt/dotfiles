@@ -5,6 +5,7 @@
                 "rules": [
                     {
                         "description": "Make Cmd+h/j/k/l act as Ctrl+h/j/k/l only in Neovim",
+                        "enabled": false,
                         "manipulators": [
                             {
                                 "conditions": [
