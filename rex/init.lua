@@ -43,3 +43,10 @@ rex.bind(mod .. "+shift+f", "client.find.open")
 
 -- Command palette
 rex.bind(mod .. "+shift+p", "client.palette.toggle")
+
+-- >>> leaf >>>
+-- Managed by `leaf rex install`; `leaf rex uninstall` removes it.
+-- plugin: f20f6874e5632524
+dofile("/Users/bwilliams/.config/rex/plugins/leaf/init.lua").setup({ bin = { "/opt/homebrew/bin/leaf" } })
+-- open: document classic extensions:fd19da63781f056d
+-- <<< leaf <<<

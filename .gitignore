@@ -20,3 +20,6 @@ tea/
 */komorebi*.bak*
 ccusage/
 karabiner/automatic_backups
+homebrew/
+openlogi/
+rex/plugins
