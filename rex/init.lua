@@ -122,19 +122,12 @@ rex.bind(mod .. "+shift+f", "client.find.open")
 -- Command palette
 rex.bind(mod .. "+shift+p", "client.palette.toggle")
 
--- >>> leaf >>>
 -- Managed by `leaf rex install`; `leaf rex uninstall` removes it.
 -- This file is shared between Windows and the Mac, so each platform keeps its own
 -- install here. Re-running `leaf rex install` rewrites this whole block with the
 -- current machine's paths only: put the other platform's branch back afterwards.
 if is_windows then
-  -- plugin: 8d26e84d39d7848a
   dofile("C:\\Users\\bwilliams\\.config\\rex\\plugins\\leaf\\init.lua").setup({ bin = { "C:\\Users\\bwilliams\\AppData\\Local\\Programs\\leaf\\leaf.exe" } })
-  -- open: idle
 else
-  -- plugin: f20f6874e5632524
   dofile("/Users/bwilliams/.config/rex/plugins/leaf/init.lua").setup({ bin = { "/opt/homebrew/bin/leaf" } })
-  -- open: document classic extensions:fd19da63781f056d
 end
--- open: idle classic extensions:fd19da63781f056d
--- <<< leaf <<<
