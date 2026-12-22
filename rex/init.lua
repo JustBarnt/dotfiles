@@ -136,4 +136,5 @@ else
   dofile("/Users/bwilliams/.config/rex/plugins/leaf/init.lua").setup({ bin = { "/opt/homebrew/bin/leaf" } })
   -- open: document classic extensions:fd19da63781f056d
 end
+-- open: idle classic extensions:fd19da63781f056d
 -- <<< leaf <<<

@@ -1,19 +1,19 @@
 # Setup script spec
 
-**Status:** spec done, no code written yet.
-**Next action (2 min):** create `setup/packages.toml` and paste in the seed lists from section 7.
+**Status:** schema done. Windows list collected. `packages.toml` is started but has no entries. Other code not written.
+**Next action (10 min):** add the 7 shared tools from section 7A to `setup/packages.toml`.
 
 ## Build order
 
 Time estimates are rough.
 
-1. [ ] `setup/packages.toml`: seed it from section 7. About 15 min.
+1. [ ] `setup/packages.toml`: fill it from section 7 (Mac and Windows lists). About 45 min.
 2. [x] `setup/packages.schema.json`: section 5. About 45 min, since you haven't written one before.
 3. [ ] `setup/install.nu`: section 6. About 2 to 3 hours.
 4. [ ] `setup/bootstrap.sh` and `setup/bootstrap.ps1`: section 2. About 30 min each.
-5. [x] Run the Windows agent prompt (section 7) and merge its answer into `packages.toml`. About 20 min.
+5. [x] Run the Windows agent prompt (section 7F). Its answer is in section 7.
 
-After step 5: push and tell me. I review, findings only, with `file:line`.
+After step 4: push and tell me. I review, findings only, with `file:line`.
 
 ## Sections
 
@@ -23,7 +23,7 @@ After step 5: push and tell me. I review, findings only, with `file:line`.
 4. Manifest format
 5. Schema file
 6. install.nu behavior
-7. Seed data and Windows prompt
+7. Package lists and Windows prompt
 8. Docs to read
 9. Verification
 
@@ -33,9 +33,9 @@ After step 5: push and tell me. I review, findings only, with `file:line`.
 
 After a Mac reset, or on a new Windows PC, one command reinstalls your apps.
 
-- Today nothing records what is installed: 12 brew formulae, 5 casks, about 15 apps installed by hand.
+- Today nothing records what is installed. Mac: 11 brew formulae, 5 casks, 16 apps installed by hand. Windows: 51 winget packages, 22 programs installed by hand.
 - One shared manifest (`packages.toml`) plus one Nushell script (`install.nu`).
-- macOS installs with brew. Windows installs with winget, and falls back to scoop.
+- macOS installs with brew. Windows installs with winget, and falls back to scoop. No app needs scoop today.
 - Apps installed by hand are only listed, as a checklist printed at the end.
 - Per CLAUDE.md, you write the code. My part is this spec and reviewing your push.
 
@@ -149,19 +149,18 @@ File: `setup/packages.schema.json`.
 ### Setup
 
 1. Put `#:schema ./packages.schema.json` as the first line of `packages.toml`.
-2. You need a TOML language server that reads it: tombi (nvim `lspconfig`, or VS Code "Even Better TOML"). It isn't installed on the Mac yet.
+2. You need a TOML language server that reads it. You use tombi, and it flags wrong values.
 3. Declare draft-07: `"$schema": "http://json-schema.org/draft-07/schema#"`.
 4. Use `definitions` and `#/definitions/...`, not `$defs`. `$defs` is draft 2019-09 and later, and the editor doesn't know it under draft-07.
-5. tombi's own schema uses draft-07 and `definitions`.
 
 ### Rules per table
 
 1. **Shared ID rule:** define `definitions.packageId` once (non-empty string, no spaces). `$ref` it from the `id` of `brew`, `winget` and `scoop`.
 2. **`[[package]]`:** `required: ["name"]`, plus `minProperties: 2`. With `additionalProperties: false`, the only other keys are `brew`, `winget` and `scoop`, so two properties means `name` plus at least one manager.
-3. **`[[manual]]`:** `os` is an array whose items are an `enum` of `macos` and `windows`.
+3. **`[[manual]]`:** `required: ["name", "os", "source"]`. `url` is optional. `os` is an array whose items are an `enum` of `macos` and `windows`.
 4. **`[[repo]]`:** `path`, `url` and `ssh` are required.
 5. **Every table:** `additionalProperties: false`, so misspelled keys are flagged. Put it inside each `items` object and at the top level. On an array it does nothing.
-6. **Each manager table:** `{ id }` with `id` required. `brew` adds `kind`: `{ "enum": ["formula", "cask"], "default": "formula" }`.
+6. **Each manager table:** `{ id }` with `id` required. `brew` adds `kind`: `{ "enum": ["formula", "cask"], "default": "formula" }`. `winget` adds an optional `args`: `{ "type": "array", "items": { "type": "string" } }`.
 
 ### Why it's built this way
 
@@ -172,8 +171,7 @@ File: `setup/packages.schema.json`.
 
 ### Open items
 
-1. **tombi's draft support is unverified.** Test it: write `brew = 5` in `packages.toml` and check that it gets flagged.
-2. **Tapped names in the installed check.** `brew list` may show `leaf`, while the `id` is `deepanshumishraa/tap/leaf`. Try `brew list --formula --full-name` before relying on it. Not verified.
+None.
 
 ### The schema doesn't run at install time
 
@@ -193,13 +191,27 @@ It only helps while you edit. `install.nu` still validates the manifest when it 
 ### Per package
 
 1. Check whether it's installed:
-   - `brew list --formula` or `brew list --cask`
+   - `brew list --formula --full-name` or `brew list --cask --full-name`. Without `--full-name`, a tapped formula shows as `leaf`, not `deepanshumishraa/tap/leaf` (checked on this Mac for formulae).
    - `winget list --id <id> --exact`
-   - `scoop list`
+   - `scoop list`, only if the manifest has a `scoop` entry. Skip it otherwise, so a PC without scoop still works.
 2. If installed, skip. Otherwise install it.
 3. Running the script twice must change nothing the second time.
-4. With winget, pass `--accept-package-agreements --accept-source-agreements` so it doesn't prompt.
+4. With winget, pass `--accept-package-agreements --accept-source-agreements` so it doesn't prompt, then the entry's `args`.
 5. If one package fails, keep going.
+
+Scoop: no entry uses it today. If you add an app from a bucket other than `main`, add the bucket first (`scoop bucket add <bucket>`) and write the `id` as `<bucket>/<name>`.
+
+### Visual Studio
+
+winget passes extra arguments to the installer: `--override` replaces its default arguments, `--custom` adds to them.
+
+```toml
+[[package]]
+name   = "Visual Studio Community"
+winget = { id = "Microsoft.VisualStudio.Community", args = ["--override", "--passive --wait --config {repo}\\vs-config\\.vsconfig"] }
+```
+
+`install.nu` replaces `{repo}` with the absolute path of `~/.config`. Not tested on the PC yet.
 
 ### Output at the end
 
@@ -214,49 +226,218 @@ It only helps while you edit. `install.nu` still validates the manifest when it 
 
 ---
 
-## 7. Seed data and Windows prompt
+## 7. Package lists and Windows prompt
 
-### Mac formulae (12)
+Mac list checked 2026-12-21. Windows list is from the agent run on the PC. I haven't checked any winget ID from this Mac: for anything that fails, run `winget show --id <id> --exact` on the PC.
+
+- 7A: on both OSes
+- 7B: macOS only
+- 7C: Windows only, winget (no scoop apps today)
+- 7D: manual installs
+- 7E: proposed to leave out
+- 7F: the Windows agent prompt
+
+### 7A. On both OSes: one `[[package]]` each
+
+**Tools (7)**
+
+| Name | brew `id` | `kind` | winget `id` |
+|---|---|---|---|
+| CMake | `cmake` | formula | `Kitware.CMake` |
+| Git | `git` | formula | `Git.Git` |
+| Git Credential Manager | `git-credential-manager` | cask | `Git.GCM` |
+| Go | `go` | formula | `GoLang.Go` |
+| Nushell | `nushell` | formula | `Nushell.Nushell` |
+| Oh My Posh | `jandedobbeleer/oh-my-posh/oh-my-posh` | formula | `JanDeDobbeleer.OhMyPosh` |
+| ripgrep | `ripgrep` | formula | `BurntSushi.ripgrep.MSVC` |
+
+**delta (1):** `brew = { id = "git-delta" }` and `winget = { id = "dandavison.delta" }`.
+
+**Apps in winget, manual on the Mac (7).** Each gets a winget-only `[[package]]` (the Mac skips it) and a `[[manual]]` with `os = ["macos"]`.
+
+| Name | winget `id` |
+|---|---|
+| Chatterino | `ChatterinoTeam.Chatterino` |
+| Obsidian | `Obsidian.Obsidian` |
+| Proton Pass | `Proton.ProtonPass` |
+| Slack | `SlackTechnologies.Slack` |
+| Tailscale | `Tailscale.Tailscale` |
+| Zen Browser | `Zen-Team.Zen-Browser` |
+| Steam | `Valve.Steam` |
+
+### 7B. macOS only (brew)
+
+**Formulae (4):**
 
 ```
-cmake
 curl
 deepanshumishraa/tap/leaf
-git
-git-delta
-go
-jandedobbeleer/oh-my-posh/oh-my-posh
-leaf-markdown-viewer
 mtr
 ninja
-nushell
-ripgrep
 ```
 
-### Mac casks (5)
+On Windows, `leaf` is not in winget, so it also gets a `[[manual]]` entry (7D).
+
+**Casks (4):**
 
 ```
 font-jetbrains-mono-nerd-font
 ghostty
-git-credential-manager
 openlogi
 terminal-browser
 ```
 
-### Mac manual apps (15)
+`leaf-markdown-viewer` was on the earlier list and is no longer installed.
 
-These are the apps not installed through brew. You chose "list only": the script prints them as a checklist and installs none of them.
+### 7C. Windows only
 
-- **Chat:** chatterino, Discord, Slack
-- **Network and access:** GlobalProtect, RustDesk, Tailscale, Windows App, Proton Pass
-- **Tools:** Karabiner-Elements, Obsidian, Rex, FileOS, Xcode
-- **Other:** Steam, Zen
+**winget: dev tools and shells (14)**
 
-(The groups are only for reading here. In the manifest each is one `[[manual]]` entry.)
+```
+JFrog.Conan                                  Conan Package Manager
+jqlang.jq                                    jq
+Microsoft.DotNet.SDK.8                       .NET SDK 8
+Microsoft.DotNet.SDK.9                       .NET SDK 9
+Microsoft.DotNet.SDK.11                      .NET SDK 11
+KirillOsenkov.MSBuildStructuredLogViewer     MSBuild Structured Log Viewer
+Microsoft.NuGet                              NuGet CLI
+Microsoft.PowerShell                         PowerShell
+Rustlang.Rustup                              Rustup
+Microsoft.VisualStudio.Community             Visual Studio Community 2026 (needs args, section 6)
+Microsoft.WindowsTerminal.Preview            Windows Terminal Preview
+BrechtSanders.WinLibs.POSIX.UCRT             WinLibs (POSIX threads, UCRT)
+zig.zig                                      Zig
+Microsoft.WebDeploy                          Web Deploy 4.0 (?) (see 7E)
+```
 
-### Windows: prompt for an agent on the PC
+**winget: CLI tools (5)**
 
-You give this prompt to an agent on the Windows PC, then merge its answer into the manifest.
+```
+rsteube.Carapace      Carapace
+sharkdp.fd            fd
+junegunn.fzf          fzf
+pnpm.pnpm             pnpm
+ajeetdsouza.zoxide    zoxide
+```
+
+**winget: editors and apps (8)**
+
+```
+Canva.Affinity            Affinity
+Anthropic.Claude          Claude
+Voidstar.FilePilot        File Pilot
+Notepad++.Notepad++       Notepad++
+Microsoft.PowerToys       PowerToys
+TaskSlinger.TaskSlinger   TaskSlinger
+brianlima.uwphook         UWPHook
+ZedIndustries.Zed         Zed
+```
+
+**winget: hardware (3)**
+
+```
+Logitech.OptionsPlus    Logi Options+
+Logitech.GHUB           Logitech G HUB
+SteelSeries.GG          SteelSeries GG
+```
+
+**winget: game launchers (6)**
+
+```
+Blizzard.BattleNet              Battle.net
+ElectronicArts.EADesktop        EA app
+EpicGames.EpicGamesLauncher     Epic Games Launcher
+EpicGames.EpicOnlineServices    Epic Online Services (?) (see 7E)
+HypixelStudios.Hytale           Hytale Launcher
+Ubisoft.Connect                 Ubisoft Connect
+```
+
+### 7D. Manual installs: `[[manual]]` entries
+
+The script prints these as a checklist and installs none of them.
+
+**On both OSes (4):** `os = ["macos", "windows"]`
+
+```
+Discord           Discord Inc.
+GlobalProtect     Palo Alto Networks
+RustDesk          Purslane Tech
+Rex               Superlogical, Inc.
+```
+
+**macOS, winget on Windows (7):** the apps in the second table of 7A, `os = ["macos"]`.
+
+**macOS only (5):** `os = ["macos"]`
+
+```
+FileOS
+Karabiner-Elements
+Shoji
+Windows App
+Xcode
+```
+
+`Shoji` is new since the first list. It isn't a brew cask here.
+
+**Windows only, dev and system tools (9):** `os = ["windows"]`
+
+```
+Composer                                   getcomposer.org
+Neovim 0.13.0                              neovim.io
+NVM for Windows 1.1.12                     Ecor Ventures LLC
+Qt 4.11.0                                  The Qt Company Ltd
+WezTerm 20251025                           Wez Furlong
+Windows SDK 10.0.22621 and 10.0.26100      Microsoft (?) (see 7E)
+Windows SDK AddOn                          Microsoft (?) (see 7E)
+X64 and X86 Debuggers And Tools            Microsoft (?) (see 7E)
+IIS 10.0 Express                           Microsoft (?) (see 7E)
+```
+
+**Windows only, `leaf` (1):** `os = ["windows"]`
+
+```toml
+[[manual]]
+name   = "leaf"
+os     = ["windows"]
+source = "Install script"
+url    = "https://leaf.dipxsy.app/docs/install"
+note   = "PowerShell: irm https://leaf.dipxsy.app/install.ps1 | iex"
+```
+
+**Windows only, apps and utilities (4):**
+
+```
+EmulationStation         no publisher listed
+Representative Console   BeyondTrust, work remote support (?)
+Samsung Magician         Samsung Electronics
+Wallpaper Engine         Wallpaper Engine Team
+```
+
+**Windows only, hardware and launchers (4):**
+
+```
+AMD Chipset Software     AMD (?)
+NVIDIA App               NVIDIA (?)
+Jagex Launcher           Jagex Ltd
+Riot Client              Riot Games
+```
+
+### 7E. Proposed to leave out (you confirm)
+
+These are my guesses. They stay listed until you decide.
+
+1. Windows SDK, SDK AddOn, Debuggers, IIS Express, Web Deploy: they look like Visual Studio workload parts.
+2. Epic Online Services: it looks like part of the Epic launcher.
+
+Keep the launchers themselves.
+
+Games are left out. The launchers download them again.
+
+**Already left out by the agent:** Edge, App Installer, DirectX, .NET Native Runtime, VC++ redistributables, VCLibs, UI.Xaml, WindowsAppRuntime, Desktop Runtime 6, OLE DB Driver, CLR Types, GameInput, PhysX, NVIDIA drivers, FrameView SDK, Visual Studio components (Installer, Tools for Applications, vs_CoreEditorFonts, the bundled .NET SDK), Logi Download Assistant and Plugin Service, Denuvo Anti-Cheat, Mozilla Maintenance Service, Xbox Service, Microsoft Update Health Tools, Application Compatibility Fix Database.
+
+### 7F. Windows: prompt for an agent on the PC
+
+Already run once. Keep it for the next time you refresh the list.
 
 > Read-only task: list what is installed on this Windows PC so I can write a reinstall manifest.
 > Don't install, uninstall or change anything.
