@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "packageId": {
+      "type": "string",
+      "pattern": "^\\S+$",
+      "description": "Package Id"
+    }
+  },
+  "title": "Package Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "package": {
+      "type": "array",
+      "description": "One manifest entry per package.\nMust include: Name and at least one of brew, winget, or scoop",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "Package name.", "minLength": 1 },
+          "brew": {
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "#/definitions/packageId" },
+              "kind": {
+                "enum": ["formula", "cask"],
+                "default": "formula",
+                "description": "Kind of brew install"
+              }
+            },
+            "required": ["id"],
+            "additionalProperties": false
+          },
+          "winget": {
+            "type": "object",
+            "properties": { "id": { "$ref": "#/definitions/packageId" } },
+            "required": ["id"],
+            "additionalProperties": false
+          },
+          "scoop": {
+            "type": "object",
+            "properties": { "id": { "$ref": "#/definitions/packageId" } },
+            "required": ["id"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["name"],
+        "minProperties": 2,
+        "additionalProperties": false
+      }
+    },
+    "manual": {
+      "type": "array",
+      "description": "For applications that are not obtainable from a package manager.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "description": "URL Website.", "format": "uri" },
+          "name": { "type": "string", "description": "Package Name.", "minLength": 1 },
+          "source": {
+            "type": "string",
+            "description": "Source of the application."
+          },
+          "note": {
+            "type": "string",
+            "description": "Notes about the application."
+          },
+          "os": {
+            "type": "array",
+            "description": "Operating System.",
+            "items": { "type": "string", "enum": ["macos", "windows"] },
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": ["name", "os", "url", "source"],
+        "additionalProperties": false
+      }
+    },
+    "repo": {
+      "type": "array",
+      "description": "Github repositories to clone",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relative to dotfiles"
+          },
+          "url": { "type": "string", "description": "Github URL to clone", "format": "uri" },
+          "ssh": { "type": "string", "description": "Github SSH to clone" }
+        },
+        "required": ["path", "url", "ssh"],
+        "additionalProperties": false
+      }
+    }
+  }
+}
