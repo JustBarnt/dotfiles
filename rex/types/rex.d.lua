@@ -329,7 +329,7 @@ function rex.after(seconds, fn) end
 function rex.every(seconds, fn) end
 
 ---@param key string such as "ctrl+shift+t"
----@param action string|fun(ctx: rex.ActionContext) an action's name, or a function
+---@param action string|fun(ctx: rex.ActionContext): boolean? an action's name, or a function; true takes the key, false passes it to the pane
 ---@param args? table
 function rex.bind(key, action, args) end
 

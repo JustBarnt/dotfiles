@@ -109,6 +109,15 @@ rex.action {
 rex.bind(mod .. "+shift+g", "pick_pane")
 rex.bind(mod .. "+shift+d", "pane.go_to_directory")
 
+-- File browser: alt+shift+f toggles a sidebar in this pane's folder. In it,
+-- alt+shift+p previews the selected file; alt+shift+e opens it in Neovim and closes the sidebar.
+require("plugins.files").setup {
+  key         = "alt+shift+f",
+  preview_key = "alt+shift+p",
+  edit_key    = "alt+shift+e",
+  pwd_to_path = pwd_to_path,
+}
+
 -- Pane labels: a big letter over each pane of this tab; press it to jump.
 -- The block lives in plugins/pane_labels/init.lua. Needs server 1.1.0-preview.2 or later.
 rex.plugin { name = "pane_labels", module = "plugins.pane_labels" }
