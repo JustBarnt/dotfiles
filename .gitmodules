@@ -1,6 +1,3 @@
 [submodule "topiary"]
 	path = topiary
 	url = https://github.com/blindFS/topiary-nushell
-[submodule "rex/rex-types"]
-	path = rex/rex-types
-	url = https://github.com/jocades/rex-types.git

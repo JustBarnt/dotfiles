@@ -1,5 +1,3 @@
 {
-  "runtime.plugin": "./rex-types/plugin.lua",
-  "workspace.library": [ "./rex-types/types"],
-  "workspace.ignoreDir": ["rex-types"]
+  "workspace.library": ["./types"]
 }
