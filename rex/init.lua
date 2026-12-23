@@ -109,6 +109,90 @@ rex.action {
 rex.bind(mod .. "+shift+g", "pick_pane")
 rex.bind(mod .. "+shift+d", "pane.go_to_directory")
 
+-- Pane labels: a big letter over each pane of this tab; press it to jump.
+-- The block lives in plugins/pane_labels/init.lua. Needs server 1.1.0-preview.2 or later.
+rex.plugin { name = "pane_labels", module = "plugins.pane_labels" }
+
+-- Walk a window's tiled layout and collect each pane's rect, in layout order.
+local function collect(node, panes)
+  if not node then return end
+  if node.block_id then
+    panes[#panes + 1] = { id = node.block_id, rect = node.rect }
+    return
+  end
+  local split = node.split or node
+  collect(split.before, panes)
+  collect(split.after, panes)
+end
+
+rex.action {
+  name  = "pane_labels",
+  title = "Pane Labels",
+  run   = function(ctx)
+    local view, verr = rex.session.view {}
+    if not view then
+      rex.log("pane_labels: view failed: " .. tostring(verr))
+      return
+    end
+
+    local window
+    for _, w in ipairs(view.windows) do
+      if w.window_id == view.active_window_id then window = w end
+    end
+    if not window then return end
+
+    -- A second press closes the labels.
+    local was_open = false
+    for _, layer in ipairs(window.layers) do
+      for _, b in ipairs(layer.blocks) do
+        if b.flavor == "local.pane.label" then
+          rex.session.close_layer { layer_id = layer.layer_id }
+          was_open = true
+        end
+      end
+    end
+    if was_open then return end
+
+    local panes = {}
+    for _, layer in ipairs(window.layers) do
+      if layer.kind == "tiled" then
+        collect(layer.layout, panes)
+      end
+    end
+    if #panes < 2 then return end
+    while #panes > 9 do panes[#panes] = nil end
+
+    local targets = {}
+    for i, pane in ipairs(panes) do targets[i] = pane.id end
+
+    local keys = { "a", "s", "d", "f", "g", "h", "j", "k", "l" }
+
+    for i, pane in ipairs(panes) do
+      -- Bounds are fractions of the window, so convert cells using this pane's
+      -- own size: it covers rect[3] of the window's width in `columns` cells.
+      local read, size = pcall(rex.block.call, "com.superlogical.terminal", "size", { block_id = pane.id })
+      local columns = read and size and size.columns or 80
+      local rows    = read and size and size.rows or 24
+      local rect = pane.rect
+      -- A 5x5 letter with a margin is 9x7 cells. The extra is the app's padding.
+      local w = math.min(rect[3], 11.2 * rect[3] / columns)
+      local h = math.min(rect[4], 7.6 * rect[4] / rows)
+
+      local _, err = rex.session.new_layer {
+        bounds = { rect[1] + (rect[3] - w) / 2, rect[2] + (rect[4] - h) / 2, w, h },
+        focus  = i == #panes,
+        layout = rex.layout.block {
+          flavor  = "local.pane.label",
+          options = { key = keys[i], targets = rex.json.array(targets), from = window.focused_block_id },
+        },
+      }
+      if err then rex.log("pane_labels: new_layer failed: " .. tostring(err)) end
+    end
+  end,
+}
+
+rex.bind("alt+shift+s", "pane_labels")
+
 -- Font size
 rex.bind(mod .. "+shift+9", "client.font.decrease") -- "("
 rex.bind(mod .. "+shift+0", "client.font.increase") -- ")"
