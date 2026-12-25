@@ -274,6 +274,7 @@ curl
 deepanshumishraa/tap/leaf
 mtr
 ninja
+powershell
 ```
 
 On Windows, `leaf` is not in winget, so it also gets a `[[manual]]` entry (7D).
