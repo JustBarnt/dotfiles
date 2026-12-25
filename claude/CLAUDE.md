@@ -37,3 +37,28 @@
 ## My machines
 
 - Don't start, stop or restart programs I'm running unless I ask.
+
+## Obsidian vault
+
+Vault: `D:\Obsidian\SecondBrain`. If it isn't on this machine, skip this section and the two below.
+Never open `License Keys` notes, and never put passwords or keys in a note.
+
+## Shared decisions (trial until 2027-01-07)
+
+- When we decide something that matters outside the current project, save it right away in the
+  vault's `Inbox` folder, one decision per note, named `YYYY-MM-DD Title.md`. Say what was
+  decided and where it came from.
+- Before multi-step work, search `Inbox` for what we already decided.
+- When a note from `Inbox` saves me from repeating myself, tell me.
+
+## Knowledge articles
+
+- Write an article when we solve something I'd want to look up later: a root cause that took
+  real digging, a non-obvious fix, or a decision with its reasons. Routine changes don't count.
+- Write it without asking, then give me the path in your reply.
+- Also write one whenever I ask for it about something we've been discussing, even if it doesn't
+  meet the bar above.
+- Put it in `Personal\Knowledge`, or `Work\Knowledge` for work topics, following
+  `Templates\Knowledge.md`. Name it `YYDDD - Title.md` (year and day of year).
+- Include the symptom, the cause, the fix, how to check it, and what is still unverified.
+- Search both Knowledge folders first, and update an existing article instead of adding another.
