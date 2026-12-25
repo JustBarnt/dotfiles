@@ -1,0 +1,32 @@
+{
+  "theme": "custom:stormy-night",
+  "outputStyle": "Explanatory",
+  "statusLine": {
+    "type": "command",
+    "command": "pwsh -NoProfile -File ~/.config/claude/statusline.ps1"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(skills *)",
+      "Bash(npx skills*)",
+      "Bash(npx * skills*)",
+      "Bash(bunx skills*)",
+      "Bash(bunx * skills*)",
+      "Bash(bun x skills*)",
+      "Bash(npm exec skills*)",
+      "Bash(npm exec * skills*)",
+      "Bash(pnpm dlx skills*)",
+      "Bash(yarn dlx skills*)",
+      "PowerShell(skills *)",
+      "PowerShell(npx skills*)",
+      "PowerShell(npx * skills*)",
+      "PowerShell(bunx skills*)",
+      "PowerShell(bunx * skills*)",
+      "PowerShell(bun x skills*)",
+      "PowerShell(npm exec skills*)",
+      "PowerShell(npm exec * skills*)",
+      "PowerShell(pnpm dlx skills*)",
+      "PowerShell(yarn dlx skills*)"
+    ]
+  }
+}
